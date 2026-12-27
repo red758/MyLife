@@ -1,0 +1,126 @@
+import 'dart:io';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart';
+
+//Open or create the database and its tables
+Future<Database> openMyDatabase() async{
+  final folder = await getDatabasesPath();
+  final path = p.join(folder, 'my_life.db');
+
+  return openDatabase(
+    path,
+    version: 1,
+    onCreate: (db, version) async{
+      await db.execute('''
+        create table memories(
+          id integer primary key autoincrement,
+          title text not null,
+          description text,
+          date text not null,
+          year integer not null,
+          month integer not null,
+          day integer not null,
+          created_at text not null,
+          updated_at text not null
+        )  
+      ''');
+
+      await db.execute('''
+        create table memory_photos(
+          id integer primary key autoincrement,
+          memory_id integer not null,
+          file_path text not null,
+          sort_order integer not null
+        )
+      ''');
+    }
+  );
+}
+
+//Copy 1 photo at a time into apps permanent folder
+Future<String> copyPhotoToAppFolder(String tempPath) async{
+  final appFolder = await getApplicationCacheDirectory();
+  final fileName = 'img_${DateTime.now().microsecondsSinceEpoch}.jpg';
+  final newPath = p.join(appFolder.path, fileName);
+
+  final savedFile = await File(tempPath).copy(newPath);
+  return savedFile.path;
+}
+
+//Copy photos first, then save data in both tables safely in a single transaction
+Future<void> saveMemory({
+  required String title,
+  required String description,
+  required DateTime memoryDate,
+  required List<String> tempPhotoPaths,
+}) async{
+  final List<String> savedPhotoPaths=[];
+  for (String tempPath in tempPhotoPaths){
+    final permanentPath = await copyPhotoToAppFolder(tempPath);
+    savedPhotoPaths.add(permanentPath);
+  }
+
+  final db = await openMyDatabase();
+  final now = DateTime.now().toIso8601String();
+
+  await db.transaction((txn) async{
+    final memoryId = await txn.insert('memories', {
+      'title': title,
+      'description': memoryDate.toIso8601String().split('T')[0],
+      'year': memoryDate.year,
+      'month': memoryDate.month,
+      'day': memoryDate.day,
+      'created_at': now,
+      'updated_at': now,
+    });
+
+    for (int i=0; i<savedPhotoPaths.length; i++){
+      await txn.insert('memory_photos',{
+        'memory_id': memoryId,
+        'file_path': savedPhotoPaths[i],
+        'sort_order': i,
+      });
+    }
+  });
+}
+
+//Fetch the latest 10 memories for recently added section in homeScreen
+Future<List<Map<String, dynamic>>> getRecentlyAdded() async{
+  final db = await openMyDatabase();
+  
+  final memories = await db.query(
+    'memories',
+    orderBy: 'created_at desc, id desc',
+    limit: 10,
+  );
+
+  final List<Map<String, dynamic>> finalResult=[];
+
+  for (var memory in memories){
+    final id = memory['id'];
+
+    final photos = await db.query(
+      'memory_photos',
+      where: 'memory_id = ?',
+      whereArgs: [id],
+      orderBy: 'sort_order asc',
+    );
+
+    String? coverPhoto;
+
+    if(photos.isNotEmpty){
+      coverPhoto = photos[0]['file_path'] as String;
+    }
+
+    finalResult.add({
+      'id': id,
+      'title': memory['title'],
+      'description': memory['description'] ?? '',
+      'date': memory['date'],
+      'image': coverPhoto,
+    });
+  }
+
+  return finalResult;
+}
