@@ -40,7 +40,7 @@ Future<Database> openMyDatabase() async{
 
 //Copy 1 photo at a time into apps permanent folder
 Future<String> copyPhotoToAppFolder(String tempPath) async{
-  final appFolder = await getApplicationCacheDirectory();
+  final appFolder = await getApplicationDocumentsDirectory();
   final fileName = 'img_${DateTime.now().microsecondsSinceEpoch}.jpg';
   final newPath = p.join(appFolder.path, fileName);
 
@@ -67,7 +67,8 @@ Future<void> saveMemory({
   await db.transaction((txn) async{
     final memoryId = await txn.insert('memories', {
       'title': title,
-      'description': memoryDate.toIso8601String().split('T')[0],
+      'description': description,
+      'date': memoryDate.toIso8601String().split('T')[0],
       'year': memoryDate.year,
       'month': memoryDate.month,
       'day': memoryDate.day,

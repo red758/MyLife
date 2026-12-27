@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../database/db_helper.dart';
 import '../theme/app_theme.dart';
 import '../widgets/memory_card.dart';
+import '../utils/date_formatter.dart';
 
 class HomeScreen extends StatefulWidget{
   const HomeScreen({super.key});
@@ -224,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen>{
                   else
                     for (var memory in recentMemories)
                       MemoryCard(
-                        date: memory['date'],
+                        date: formatDisplayDate(memory['date']),
                         title: memory['title'],
                         subtitle: memory['description'],
                         imagePath: memory['image'],
