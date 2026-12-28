@@ -3,6 +3,7 @@ import '../database/db_helper.dart';
 import '../theme/app_theme.dart';
 import '../widgets/memory_card.dart';
 import '../utils/date_formatter.dart';
+import 'new_entry_screen.dart';
 
 class HomeScreen extends StatefulWidget{
   const HomeScreen({super.key});
@@ -130,16 +131,19 @@ class _HomeScreenState extends State<HomeScreen>{
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            onPressed: () async{
-                              //Temporary test save until we build screen 3 for new entry
-                              await saveMemory(
-                                title: 'A day worth remembering',
-                                description: 'Saved directly into sqlite',
-                                memoryDate: DateTime.now(),
-                                tempPhotoPaths: [],
+                            onPressed: () async {
+                              final saved = await Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => NewEntryScreen(),
+                                ),
                               );
-                              loadData();
+
+                              if (saved == true) {
+                                loadData();
+                              }
                             },
+
                             child: const Text("+ Add a new entry"),
                           ),
                         ),

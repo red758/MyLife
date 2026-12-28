@@ -15,8 +15,10 @@ ThemeData buildAppTheme(){
     dividerColor: AppColors.softSand,
     colorScheme: const ColorScheme.light(
       primary: AppColors.deepNavy,
+      onPrimary: AppColors.warmCream,
       secondary: AppColors.warmGold,
       surface: AppColors.warmCream,
+      onSurface: AppColors.deepNavy,
       outline: AppColors.softSand,
     ),
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(

@@ -32,8 +32,8 @@ class MemoryCard extends StatelessWidget{
         children: [
 
           //Left cover:photo or solif beetroot bg
-          ClipRect(
-            //borderRadius: BorderRadius.circular(10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
             
             child: hasValidFile
             ? Image.file(
