@@ -504,9 +504,10 @@ class _MemoryDetailScreenState extends State<MemoryDetailScreen>{
                               builder: (context, constraints){
                                 const double thumbWidth = 86;
                                 const double spacing = 10;
-                                const double arrowSlot = 32;
+                                const double arrowSlot = 36;
 
-                                final int maxFit = ((constraints.maxWidth - arrowSlot)/(thumbWidth + spacing)).floor().clamp(1, savedPhotos.length);
+                                final double availableForThumbs = constraints.maxWidth - arrowSlot;
+                                final int maxFit = ((availableForThumbs + spacing) / (thumbWidth + spacing)).floor().clamp(1, savedPhotos.length);
 
                                 return Row(
                                   children: [
@@ -528,14 +529,17 @@ class _MemoryDetailScreenState extends State<MemoryDetailScreen>{
                                         const SizedBox(width: spacing),
                                     ],
                                       const Spacer(),
-                                      IconButton(
-                                        padding: EdgeInsets.zero,
-                                        constraints: const BoxConstraints(),
-                                        icon: Icon(
-                                          Icons.chevron_right,
-                                          color: AppColors.deepNavy.withOpacity(0.7),
+                                      SizedBox(
+                                        width: 28,
+                                        height: 28,
+                                        child: IconButton(
+                                          padding: EdgeInsets.zero,
+                                          icon: Icon(
+                                            Icons.chevron_right,
+                                            color: AppColors.deepNavy.withOpacity(0.7),
+                                          ),
+                                          onPressed: () => _openPhotoViewer(savedPhotos, 0),
                                         ),
-                                        onPressed: () => _openPhotoViewer(savedPhotos, 0),
                                       ),
                                   ],
                                 );
