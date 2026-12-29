@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_life/screens/memory_detail_screen.dart';
 import '../database/db_helper.dart';
 import '../theme/app_theme.dart';
 import '../widgets/memory_card.dart';
@@ -228,11 +229,27 @@ class _HomeScreenState extends State<HomeScreen>{
                     )
                   else
                     for (var memory in recentMemories)
-                      MemoryCard(
-                        date: formatDisplayDate(memory['date']),
-                        title: memory['title'],
-                        subtitle: memory['description'],
-                        imagePath: memory['image'],
+                      GestureDetector(
+                        onTap: () async{
+                          final wasModified = await Navigator.push(
+                            context, 
+                            MaterialPageRoute(
+                              builder: (context) => MemoryDetailScreen(
+                                memoryId: memory['id'],
+                              ),
+                            ),
+                          );
+
+                          if(wasModified == true){
+                            loadData();
+                          }
+                        },
+                        child: MemoryCard(
+                          date: formatDisplayDate(memory['date']),
+                          title: memory['title'],
+                          subtitle: memory['description'],
+                          imagePath: memory['image'],
+                        ),
                       ),
                 ],
               ),
