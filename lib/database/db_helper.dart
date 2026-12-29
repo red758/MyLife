@@ -125,3 +125,35 @@ Future<List<Map<String, dynamic>>> getRecentlyAdded() async{
 
   return finalResult;
 }
+
+//Get memory by id
+Future<Map<String, dynamic>?> getMemoryById(int id) async{
+  final db = await openMyDatabase();
+
+  final memories = await db.query(
+    'memories',
+    where: 'id = ?',
+    whereArgs: [id],
+    limit: 1,
+  );
+
+  if(memories.isEmpty) return null;
+
+  final photos = await db.query(
+    'memory_photo',
+    where: 'memeory_id = ?',
+    whereArgs: [id],
+    orderBy: 'sort_order asc',
+  );
+
+  final List<String> photoPaths = photos.map((row) => row['file_path'] as String).toList();
+
+  return{
+    'id': memories[0]['id'],
+    'title': memories[0]['title'],
+    'description': memories[0]['description'] ?? '',
+    'date': memories[0]['date'],
+    'created_at': memories[0]['created_at'],
+    'photos': photoPaths,
+  };
+}
