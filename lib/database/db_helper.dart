@@ -157,3 +157,58 @@ Future<Map<String, dynamic>?> getMemoryById(int id) async{
     'photos': photoPaths,
   };
 }
+
+//Update memory by id
+Future<void> updateMemory({
+  required int id,
+  required String title,
+  required String description,
+  required List<String> currentPhotoPaths,
+}) async{
+
+  final appFolder = await getApplicationDocumentsDirectory();
+  final List<String> finalPhotoPaths = [];
+  
+  for(String path in currentPhotoPaths){
+    //Only copying new picked photos that arent in app storage
+    if(path.startsWith(appFolder.path)){
+      finalPhotoPaths.add(path);
+    } else {
+      final permanentPath = await copyPhotoToAppFolder(path);
+      finalPhotoPaths.add(permanentPath);
+    }
+  }
+
+  final db = await openMyDatabase();
+  final now = DateTime.now().toIso8601String();
+
+  await db.transaction((txn) async{
+    await txn.update(
+      'memories',
+      {
+        'title': title,
+        'description': description,
+        'updated_at': now,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+
+    await txn.delete(
+      'memory_photos',
+      where: 'memory_id = ?',
+      whereArgs: [id],
+    );
+
+    for(int i = 0; i < finalPhotoPaths.length; i++){
+      await txn.insert(
+        'memory_photos',
+        {
+          'memory_id': id,
+          'file_path': finalPhotoPaths[i],
+          'sort_order': i,
+        }
+      );
+    }
+  }); 
+}
