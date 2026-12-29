@@ -140,8 +140,8 @@ Future<Map<String, dynamic>?> getMemoryById(int id) async{
   if(memories.isEmpty) return null;
 
   final photos = await db.query(
-    'memory_photo',
-    where: 'memeory_id = ?',
+    'memory_photos',
+    where: 'memory_id = ?',
     whereArgs: [id],
     orderBy: 'sort_order asc',
   );
