@@ -157,14 +157,37 @@ class _MemoryDetailScreenState extends State<MemoryDetailScreen>{
       _isSaving = true;
     });
 
-    await updateMemory(
-      id: widget.memoryId, 
-      title: newTitle, 
-      description: newDescription, 
-      currentPhotoPaths: _editablePhotos,
-    );
+    try{
+      await updateMemory(
+        id: widget.memoryId, 
+        title: newTitle, 
+        description: newDescription, 
+        currentPhotoPaths: _editablePhotos,
+      );
 
-    await _loadMemory();
+      _wasModified = true;
+      _activeHeroIndex = 0;
+
+      if(!mounted) return;
+
+      setState((){
+        _isEditing = false;
+      });
+
+      await _loadMemory();
+    } catch(e){
+      debugPrint('Error updating memory: $e');
+      if(!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save changes')),
+      );
+    } finally {
+      if(mounted){
+        setState((){
+          _isSaving = false;
+        });
+      }
+    }
   }
 
   void _openPhotoViewer(List<String> photos, int initialIndex){
