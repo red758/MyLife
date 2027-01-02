@@ -248,7 +248,7 @@ class _MemoryDetailScreenState extends State<MemoryDetailScreen>{
                   children: [
                     //Top hero section
                     SizedBox(
-                      height: 250,
+                      height: 300,
                       width: double.infinity,
                       child: Stack(
                         fit: StackFit.expand,
@@ -542,7 +542,7 @@ class _MemoryDetailScreenState extends State<MemoryDetailScreen>{
                                           child: Image.file(
                                             File(savedPhotos[i]),
                                             width: thumbWidth,
-                                            height: 76,
+                                            height: 80,
                                             fit: BoxFit.cover,
                                           ),
                                         ),
