@@ -212,3 +212,70 @@ Future<void> updateMemory({
     }
   }); 
 }
+
+
+Future<List<Map<String, dynamic>>> _attachCoverAndCount(Database db, List<Map<String, dynamic>> memories) async{
+  final List<Map<String, dynamic>> result = [];
+
+  for(var memory in memories){
+    final int id = memory['id'] as int;
+
+    final photos = await db.query(
+      'memory_photos',
+      where: 'memory_id = ?',
+      whereArgs: [id],
+      orderBy: 'sort_order asc',
+    );
+
+    result.add({
+      'id': id,
+      'title': memory['title'],
+      'description': memory['description'] ?? '',
+      'date': memory['date'],
+      'year': memory['year'],
+      'month': memory['month'],
+      'day': memory['day'],
+      'image': photos.isNotEmpty ? photos[0]['file_path'] as String : null,
+      'photoCount': photos.length,
+    });
+  }
+  return result;
+}
+
+List<int> getAvailableYears(){
+  final int currentYear = DateTime.now().year;
+  const int startYear = 1950;
+
+  return List.generate(
+    currentYear - startYear + 1,
+    (index) => currentYear - index,
+  );
+}
+
+Future<List<Map<String, dynamic>>> getMemoriesByYearAndMonth(int year, int month) async{
+  final db = await openMyDatabase();
+
+  final memories = await db.query(
+    'memories',
+    where: 'year = ? AND month = ?',
+    whereArgs: [year, month],
+    orderBy: 'day DESC, id DESC',
+  );
+
+  return _attachCoverAndCount(db, memories);
+}
+
+Future<List<Map<String, dynamic>>> searchMemories(String query) async{
+  final db = await openMyDatabase();
+  final clean = query.trim();
+  if(clean.isEmpty) return [];
+
+  final memories = await db.query(
+    'memories',
+    where: 'title LIKE ? OR description LIKE ?',
+    whereArgs: ['%$clean%', '%$clean%'],
+    orderBy: 'year DESC, month DESC, day DESC, id DESC',
+  );
+
+  return _attachCoverAndCount(db, memories);
+}
